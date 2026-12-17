@@ -81,7 +81,7 @@ function Palette() {
     { label: "LinkedIn", hint: "Link", href: LINKEDIN, ext: true },
     { label: "Email me", hint: "Link", href: `mailto:${EMAIL}` },
   ], []);
-  const res = items.filter((x) => x.label.toLowerCase().includes(q.toLowerCase())).slice(0, 8);
+  const res = items.filter((x) => x.label.toLowerCase().includes(q.toLowerCase())).slice(0, 30);
   useEffect(() => {
     const k = (e) => {
       if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === "k") { e.preventDefault(); setOpen((o) => !o); }
@@ -91,6 +91,8 @@ function Palette() {
     return () => window.removeEventListener("keydown", k);
   }, []);
   useEffect(() => { if (open) { setQ(""); setI(0); setTimeout(() => inp.current?.focus(), 0); } }, [open]);
+  const listRef = useRef(null);
+  useEffect(() => { listRef.current?.querySelector("button.on")?.scrollIntoView({ block: "nearest" }); }, [i, q, open]);
   const go = (x) => {
     setOpen(false);
     if (x.ext) window.open(x.href, "_blank", "noopener");
@@ -112,7 +114,7 @@ function Palette() {
               <input ref={inp} value={q} onChange={(e) => { setQ(e.target.value); setI(0); }} onKeyDown={key} placeholder="Jump to an app, project or section" aria-label="Search" />
               <button className="pal-x" onClick={() => setOpen(false)} aria-label="Close command menu"><FiX size={16} /><kbd>Esc</kbd></button>
             </div>
-            <ul>
+            <ul ref={listRef}>
               {res.map((x, n) => {
                 const Ic = kindIcon[x.hint] || FiExternalLink;
                 return (
