@@ -3,7 +3,7 @@ import Particles from "@tsparticles/react";
 import { loadSlim } from "@tsparticles/slim";
 import { ReactTyped } from "react-typed";
 import { FiGithub, FiLinkedin, FiMail, FiDownload, FiArrowDown } from "react-icons/fi";
-import profileImg from "../assets/profile.jpeg";
+import profileImg from "../assets/profile.png";
 import "./Hero.css";
 
 const techChips = [

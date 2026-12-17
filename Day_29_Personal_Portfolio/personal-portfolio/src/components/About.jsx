@@ -1,6 +1,6 @@
 import React from "react";
 import "./About.css";
-import profileImg from "../assets/profile.jpeg";
+import profileImg from "../assets/profile.png";
 import { FaDownload, FaEye } from "react-icons/fa";
 
 function About() {
