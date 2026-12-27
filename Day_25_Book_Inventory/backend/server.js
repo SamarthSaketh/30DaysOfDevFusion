@@ -3,14 +3,23 @@ const mongoose = require('mongoose');
 const cors = require('cors');
 const path = require('path');
 const fs = require('fs');
+const { resolveUploadedFile, safeDownloadName } = require('./upload-security');
+const { corsOptions, requireAdminToken } = require('./auth-security');
 require('dotenv').config();
 
 const bookRoutes = require('./routes/bookRoutes');
 
 const app = express();
+app.disable('x-powered-by');
+app.use((_req, res, next) => {
+  res.setHeader('X-Content-Type-Options', 'nosniff');
+  res.setHeader('X-Frame-Options', 'DENY');
+  res.setHeader('Referrer-Policy', 'no-referrer');
+  next();
+});
 
-app.use(cors());
-app.use(express.json());
+app.use(cors(corsOptions()));
+app.use(express.json({ limit: '32kb' }));
 
 // View or Download PDF by book ID
 app.get('/file/:id/:mode', async (req, res) => {
@@ -22,15 +31,15 @@ app.get('/file/:id/:mode', async (req, res) => {
     if (!book || !book.pdf) return res.status(404).send('File not found');
 
     // Normalize file path
-    const relativePath = book.pdf.startsWith('/') ? book.pdf.slice(1) : book.pdf;
-    const filePath = path.join(__dirname, relativePath);
+    const filePath = resolveUploadedFile(book.pdf);
 
-    if (!fs.existsSync(filePath)) return res.status(404).send('File not found');
+    if (!filePath || !fs.existsSync(filePath)) return res.status(404).send('File not found');
 
-    const safeFilename = book.originalPdfName || 'book.pdf';
+    const safeFilename = safeDownloadName(book.originalPdfName);
     const encodedFilename = encodeURIComponent(safeFilename).replace(/['()]/g, escape);
 
     res.setHeader('Content-Type', 'application/pdf');
+    res.setHeader('X-Content-Type-Options', 'nosniff');
 
     if (mode === 'view') {
       // Include both filename and filename* for maximum browser compatibility
@@ -55,13 +64,13 @@ app.get('/file/:id/:mode', async (req, res) => {
 });
 
 // Routes
-app.use('/api/books', bookRoutes);
+app.use('/api/books', (req, res, next) => {
+  if (req.method === 'GET') return next();
+  return requireAdminToken(req, res, next);
+}, bookRoutes);
 
 // MongoDB connection
-mongoose.connect(process.env.MONGO_URI, {
-  useNewUrlParser: true,
-  useUnifiedTopology: true
-})
+mongoose.connect(process.env.MONGO_URI)
   .then(() => console.log("MongoDB Connected"))
   .catch(err => console.log(err));
 
@@ -70,4 +79,5 @@ app.get('/', (req, res) => {
 });
 
 const PORT = process.env.PORT || 5000;
-app.listen(PORT, () => console.log(`Server running on port ${PORT}`));
+const HOST = process.env.HOST || '127.0.0.1';
+app.listen(PORT, HOST, () => console.log(`Server running at http://${HOST}:${PORT}`));

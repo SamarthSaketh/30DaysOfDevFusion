@@ -2,10 +2,10 @@
   "name": "money-tracker-app",
   "version": "1.0.0",
   "main": "index.js",
-"scripts": {
-  "start": "node index.js",
-  "dev": "nodemon index.js",
-  "test": "echo \"Error: no test specified\" && exit 1"
+  "scripts": {
+    "start": "node index.js",
+    "dev": "nodemon index.js",
+    "test": "echo \"Error: no test specified\" && exit 1"
   },
   "author": "",
   "license": "ISC",
@@ -16,8 +16,11 @@
     "dotenv": "^16.4.7",
     "express": "^4.21.2",
     "mongodb": "^6.10.0",
-    "mongoose": "^8.8.4",
+    "mongoose": "^8.24.7",
     "morgan": "^1.10.0",
     "nodemon": "^3.1.7"
+  },
+  "overrides": {
+    "proxy-addr": "2.0.8"
   }
 }

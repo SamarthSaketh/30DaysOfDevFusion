@@ -1,5 +1,5 @@
 import React, { useEffect, useState } from 'react';
-import axios from 'axios';
+import api from '../api';
 import { useNavigate, useParams } from 'react-router-dom';
 import BookForm from '../components/BookForm';
 import { Button, Stack, Typography } from '@mui/material';
@@ -13,7 +13,7 @@ const EditBook = () => {
 
   useEffect(() => {
     const fetchBook = async () => {
-      const res = await axios.get(`http://localhost:5000/api/books`);
+      const res = await api.get(`http://localhost:5000/api/books`);
       const book = res.data.find(b => b._id === id);
       setBookData(book);
     };
@@ -30,7 +30,7 @@ const EditBook = () => {
   };
 
   const updateBook = async (data) => {
-    await axios.put(`http://localhost:5000/api/books/${id}`, data);
+    await api.put(`http://localhost:5000/api/books/${id}`, data);
     navigate('/');
   };
 

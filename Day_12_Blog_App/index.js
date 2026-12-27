@@ -8,12 +8,19 @@ const postRoutes = require("./routes/post");
 const methodOverride = require("method-override");
 
 connectDB();
+app.disable("x-powered-by");
+app.use((_req, res, next) => {
+  res.setHeader("X-Content-Type-Options", "nosniff");
+  res.setHeader("X-Frame-Options", "DENY");
+  res.setHeader("Referrer-Policy", "same-origin");
+  next();
+});
 //Already Blogs are seeded if changes are there in Blogs can change in seed.js
 //seedDB();
 app.set("view engine", "ejs");
 app.set("views", path.join(__dirname, "views"));
 app.use(express.static(path.join(__dirname, "public")));
-app.use(express.urlencoded({ extended: true }));
+app.use(express.urlencoded({ extended: true, limit: "32kb" }));
 app.use(methodOverride("_method"));
 app.get("/", (req, res) => {
   res.render("index", { titleTag: "Homepage" });

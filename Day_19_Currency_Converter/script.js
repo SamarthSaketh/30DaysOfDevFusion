@@ -106,7 +106,7 @@ const countryNames = {
   NG: "Nigeria"
 };
 
-let apiKey = "e759f92560e41c99ee6213a2";
+let apiKey = "YOUR_EXCHANGERATE_API_KEY";
 
 const dropList = document.querySelectorAll("form select"),
   fromCurrency = document.querySelector(".from select"),

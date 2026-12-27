@@ -1,5 +1,5 @@
 import React from 'react';
-import axios from 'axios';
+import api from '../api';
 import { useNavigate } from 'react-router-dom';
 import BookForm from '../components/BookForm';
 
@@ -7,7 +7,7 @@ const AddBook = () => {
   const navigate = useNavigate();
 
 const addBook = async (data) => {
-  await axios.post('http://localhost:5000/api/books', data, {
+  await api.post('http://localhost:5000/api/books', data, {
     headers: { 'Content-Type': 'multipart/form-data' }
   });
   navigate('/');

@@ -6,10 +6,35 @@ const moment = require("moment");
 const PDFDocument = require('pdfkit');
 const { convert } = require('html-to-text');
 const axios = require('axios');
+const dns = require('dns');
+const { isPrivateAddress, pickPostFields } = require('../security');
+
+const safeLookup = (hostname, _options, callback) => {
+  dns.lookup(hostname, { all: true, verbatim: true }, (error, addresses) => {
+    if (error) return callback(error);
+    if (!addresses.length || addresses.some(({ address }) => isPrivateAddress(address))) {
+      return callback(new Error('Remote image host resolves to a non-public address'));
+    }
+    const selected = addresses[0];
+    callback(null, selected.address, selected.family);
+  });
+};
 
 const downloadImage = async (url) => {
   try {
-    const response = await axios({ url, responseType: 'arraybuffer' });
+    const parsed = new URL(url);
+    if (!['http:', 'https:'].includes(parsed.protocol) || parsed.username || parsed.password || parsed.hostname === 'localhost' || parsed.hostname.endsWith('.local')) {
+      throw new Error('Remote image URL is not allowed');
+    }
+    const response = await axios({
+      url: parsed.toString(),
+      responseType: 'arraybuffer',
+      timeout: 5_000,
+      maxContentLength: 5 * 1024 * 1024,
+      maxBodyLength: 5 * 1024 * 1024,
+      maxRedirects: 0,
+      lookup: safeLookup,
+    });
     return Buffer.from(response.data, 'binary');
   } catch (error) {
     console.error(`Failed to download image from ${url}`, error);
@@ -47,7 +72,7 @@ router.get("/blog/new", (req, res) => {
 
 router.post("/blog", async (req, res) => {
   const newPost = {
-    ...req.body,
+    ...pickPostFields(req.body),
     postedOn: moment().format("MMMM Do YYYY"),
   };
 
@@ -59,7 +84,8 @@ router.post("/blog", async (req, res) => {
 router.get("/blog/:id", async (req, res) => {
   const { id } = req.params;
   const post = await Post.findById(id).populate("comments");
-  res.render("posts/post", { post, titleTag: `${post.title}` });
+  const safePostBody = convert(post.postBody || '', { wordwrap: false });
+  res.render("posts/post", { post, safePostBody, titleTag: `${post.title}` });
 });
 
 
@@ -72,7 +98,9 @@ router.get("/blog/:id/edit", async (req, res) => {
 
 router.patch("/blog/:id", async (req, res) => {
   const { id } = req.params;
-  await Post.findByIdAndUpdate(id, req.body);
+  const changes = pickPostFields(req.body);
+  if (Object.keys(changes).length === 0) return res.status(400).send('No valid post fields supplied');
+  await Post.findByIdAndUpdate(id, { $set: changes }, { runValidators: true });
   res.redirect(`/blog/${id}`);
 });
 

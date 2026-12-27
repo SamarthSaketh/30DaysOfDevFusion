@@ -68,26 +68,35 @@ document.getElementById("send-btn").addEventListener("click", async () => {
 
 // Escape HTML
 function escapeHtml(unsafe) {
-  return unsafe
+  return String(unsafe)
     .replace(/&/g, "&amp;")
     .replace(/</g, "&lt;")
-    .replace(/>/g, "&gt;");
+    .replace(/>/g, "&gt;")
+    .replace(/"/g, "&quot;")
+    .replace(/'/g, "&#039;");
 }
 
 // Format bot response
 function formatBotMessage(raw) {
-  let formatted = raw.replace(/```(\w+)?\n([\s\S]*?)```/g, (_, lang = "", code) => {
-    return `<pre><code class="language-${lang.toLowerCase()}">${escapeHtml(code.trim())}</code></pre>`;
+  const codeBlocks = [];
+  let formatted = String(raw).replace(/```(\w+)?\n([\s\S]*?)```/g, (_, lang = "", code) => {
+    const placeholder = `@@CODE_BLOCK_${codeBlocks.length}@@`;
+    codeBlocks.push(`<pre><code class="language-${escapeHtml(lang.toLowerCase())}">${escapeHtml(code.trim())}</code></pre>`);
+    return placeholder;
   });
+
+  formatted = escapeHtml(formatted);
 
   formatted = formatted.replace(/`([^`\n]+)`/g, (_, code) => {
     const isFilename = /\.(png|jpe?g|gif|svg|bmp|webp|txt|csv|pdf|docx?|xlsx?|pptx?|zip|tar\.gz|mp4|mp3|avi|js|ts|jsx|tsx|py|java|c|cpp|cs|go|rb|php|html|css|json|md)$/i.test(code.trim());
-    if (isFilename) return escapeHtml(code);
-    return `<code>${escapeHtml(code)}</code>`;
+    if (isFilename) return code;
+    return `<code>${code}</code>`;
   });
 
   formatted = formatted.replace(/\*\*(.*?)\*\*/g, "<strong>$1</strong>");
   formatted = formatted.replace(/\*(.*?)\*/g, "<em>$1</em>");
+
+  formatted = formatted.replace(/@@CODE_BLOCK_(\d+)@@/g, (_, index) => codeBlocks[Number(index)] ?? "");
 
   return formatted;
 }

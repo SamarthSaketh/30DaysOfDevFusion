@@ -1,5 +1,5 @@
 import React, { useEffect, useState } from "react";
-import axios from "axios";
+import api from "./api";
 import {
   AppShell,
   Container,
@@ -78,7 +78,7 @@ export default function App() {
   }, []);
 
   const fetchProjects = () => {
-    axios
+    api
       .get("http://localhost:5000/api/projects")
       .then((res) => setProjects(res.data.sort((a, b) => a.day - b.day)))
       .catch((err) => console.error(err));
@@ -107,8 +107,8 @@ export default function App() {
     };
 
     const request = isEdit
-      ? axios.put(`http://localhost:5000/api/projects/${editingProjectId}`, payload)
-      : axios.post("http://localhost:5000/api/projects", payload);
+      ? api.put(`http://localhost:5000/api/projects/${editingProjectId}`, payload)
+      : api.post("http://localhost:5000/api/projects", payload);
 
     request
       .then(() => {
@@ -136,7 +136,7 @@ export default function App() {
 
   const handleDelete = (id) => {
     if (window.confirm("Are you sure you want to delete this project?")) {
-      axios
+      api
         .delete(`http://localhost:5000/api/projects/${id}`)
         .then(() => fetchProjects())
         .catch((err) => console.error(err));

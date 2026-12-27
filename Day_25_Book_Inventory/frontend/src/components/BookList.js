@@ -1,5 +1,5 @@
 import React, { useEffect, useState, useMemo } from "react";
-import axios from "axios";
+import api from "../api";
 import {
   Card,
   CardContent,
@@ -51,7 +51,7 @@ const BookList = () => {
   }, [books]);
 
   const fetchBooks = () => {
-    axios.get("http://localhost:5000/api/books").then(res => setBooks(res.data));
+    api.get("http://localhost:5000/api/books").then(res => setBooks(res.data));
   };
 
   useEffect(() => {
@@ -69,7 +69,7 @@ const BookList = () => {
             variant="contained"
             color="error"
             onClick={async () => {
-              await axios.delete(`http://localhost:5000/api/books/${id}`);
+              await api.delete(`http://localhost:5000/api/books/${id}`);
               fetchBooks();
               toast.dismiss();
               toast.success("Book deleted successfully!", { progress: undefined });

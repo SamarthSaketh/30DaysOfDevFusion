@@ -1,17 +1,17 @@
 import React, { useState, useEffect } from 'react';
-import axios from 'axios';
+import api from '../api';
 import BookList from '../components/BookList';
 
 const Home = () => {
   const [books, setBooks] = useState([]);
 
   const fetchBooks = async () => {
-    const res = await axios.get('http://localhost:5000/api/books');
+    const res = await api.get('http://localhost:5000/api/books');
     setBooks(res.data);
   };
 
   const deleteBook = async (id) => {
-    await axios.delete(`http://localhost:5000/api/books/${id}`);
+    await api.delete(`http://localhost:5000/api/books/${id}`);
     fetchBooks();
   };
 

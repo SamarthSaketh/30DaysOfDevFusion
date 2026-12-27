@@ -1,5 +1,6 @@
 import express from "express";
 import Project from "../models/Project.js";
+import { pickProjectFields } from "../security.js";
 
 const router = express.Router();
 
@@ -38,7 +39,12 @@ router.post("/", async (req, res) => {
 // Update project
 router.put("/:id", async (req, res) => {
   try {
-    const updated = await Project.findByIdAndUpdate(req.params.id, req.body, { new: true });
+    const changes = pickProjectFields(req.body);
+    if (Object.keys(changes).length === 0) {
+      return res.status(400).json({ message: "No valid project fields supplied" });
+    }
+    const updated = await Project.findByIdAndUpdate(req.params.id, { $set: changes }, { new: true, runValidators: true });
+    if (!updated) return res.status(404).json({ message: "Project not found" });
     res.json(updated);
   } catch (err) {
     res.status(400).json({ message: err.message });

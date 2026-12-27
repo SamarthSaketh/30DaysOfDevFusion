@@ -5,7 +5,7 @@
 
 🔐 JWT Decoder
 --------------
-eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJuYW1lIjoiU2FtIiwiaWQiOjEyMzQ1fQ.vN5uQEsVxCrTWCIzN6FiESXtBK8LRU1-rXRwZ5qKq40
+eyJhbGciOiJIUzI1NiJ9.eyJpZCI6MSwibmFtZSI6IlNhbXBsZSBVc2VyIn0.invalid-sample-signature
 
 
 🧪 Base64 Encoder/Decoder

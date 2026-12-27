@@ -19,8 +19,8 @@
                 alt="<%= post.title %>" />
             </p>
             <br />
-            <p>
-              <%- post.postBody %>
+            <p style="white-space: pre-wrap">
+              <%= safePostBody %>
             </p>
             <br>
             <hr>

@@ -76,10 +76,15 @@ router.post('/login', async (req, res) => {
       return res.status(401).render('login', { error: 'Invalid username or password' });
     }
 
-    req.session.user = user;
-
-    // ✅ This is important
-    res.redirect('/');
+    req.session.regenerate((error) => {
+      if (error) return res.status(500).render('login', { error: 'Server error. Try again.' });
+      req.session.userId = user.id;
+      req.session.username = user.username;
+      req.session.save((saveError) => {
+        if (saveError) return res.status(500).render('login', { error: 'Server error. Try again.' });
+        res.redirect('/');
+      });
+    });
   } catch (err) {
     console.error('Login error:', err);
     res.status(500).render('login', { error: 'Server error. Try again.' });
@@ -91,7 +96,7 @@ router.post('/login', async (req, res) => {
 
 router.get('/', (req, res) => {
   res.render('home', {
-    user: req.session.user || null
+    user: req.session.userId ? { id: req.session.userId, username: req.session.username } : null
   });
 });
 

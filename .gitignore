@@ -26,3 +26,10 @@ vectorizer.pkl
 .vscode/
 __pycache__
 .gitignore
+
+# Build output, IDE state, uploaded and third-party files
+bin/
+obj/
+.vs/
+Day_25_Book_Inventory/backend/uploads/
+Day_25_Book_Inventory/books/

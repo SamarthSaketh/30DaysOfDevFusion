@@ -5,23 +5,29 @@ const mongoose = require("mongoose");
 const cors = require('cors');
 const path = require("path");
 const Data = require("./models/Data");
+const { corsOptions, requireAdminToken } = require('./security');
 
 const app = express();
+app.disable('x-powered-by');
+app.use((_req, res, next) => {
+    res.setHeader('X-Content-Type-Options', 'nosniff');
+    res.setHeader('X-Frame-Options', 'DENY');
+    res.setHeader('Referrer-Policy', 'same-origin');
+    next();
+});
 
 // Mongoose settings
-mongoose.set('debug', true);
+mongoose.set('debug', process.env.NODE_ENV === 'development');
 mongoose.set('bufferCommands', false);
 
 // Middleware setup
-app.use(cors()); // Enable CORS globally
+app.use(cors(corsOptions()));
 app.use(express.static('public'));
-app.use(bodyParser.urlencoded({ extended: true }));
-app.use(bodyParser.json());
+app.use(bodyParser.urlencoded({ extended: true, limit: '16kb' }));
+app.use(bodyParser.json({ limit: '16kb' }));
 
 // Connect to MongoDB
 mongoose.connect(process.env.MONGO_URI, {
-    useNewUrlParser: true,
-    useUnifiedTopology: true,
     connectTimeoutMS: 30000,
     socketTimeoutMS: 45000
 })
@@ -36,7 +42,7 @@ mongoose.connect(process.env.MONGO_URI, {
     });
 
     // Add Expense
-    app.post("/add", async (req, res) => {
+    app.post("/add", requireAdminToken, async (req, res) => {
         const { category_select, amount_input, info, date_input } = req.body;
 
         console.log("Received Data:", { category_select, amount_input, info, date_input });
@@ -63,7 +69,7 @@ mongoose.connect(process.env.MONGO_URI, {
     });
 
     // Get all Expenses
-    app.get('/get-expenses', async (req, res) => {
+    app.get('/get-expenses', requireAdminToken, async (req, res) => {
         try {
             const expenses = await Data.find();
             res.status(200).json(expenses);
@@ -74,8 +80,9 @@ mongoose.connect(process.env.MONGO_URI, {
     });
 
     // Start server
-    app.listen(5000, () => {
-        console.log("🚀 Server is running at http://localhost:5000");
+    const host = process.env.HOST || '127.0.0.1';
+    app.listen(5000, host, () => {
+        console.log(`Server is running at http://${host}:5000`);
     });
 
 })

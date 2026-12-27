@@ -10,7 +10,7 @@ import {
   Typography,
   Paper
 } from "@mui/material";
-import axios from "axios";
+import api from "../api";
 import { toast } from "react-toastify";
 import "react-toastify/dist/ReactToastify.css";
 
@@ -69,14 +69,14 @@ const BookFormDialog = ({ open, onClose, editingBook, refreshBooks }) => {
 
   try {
     if (editingBook) {
-      await axios.put(
+      await api.put(
         `http://localhost:5000/api/books/${editingBook._id}`,
         formData,
         { headers: { "Content-Type": "multipart/form-data" } }
       );
       toast.success("Book updated successfully!");
     } else {
-      await axios.post("http://localhost:5000/api/books", formData, {
+      await api.post("http://localhost:5000/api/books", formData, {
         headers: { "Content-Type": "multipart/form-data" }
       });
       toast.success("Book added successfully!");
